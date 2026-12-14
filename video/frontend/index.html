@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模态退化下的 RGB-T 语义分割与预测可靠性 · 本地实时推理系统</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <span class="brand-title">RGB-T 模态退化与预测可靠性 · 本地实时推理系统</span>
+        <span class="brand-sub">SwiftFormer-CMX+ · MFNet · 冻结权重实时前向</span>
+      </div>
+      <div class="topbar-right">
+        <div id="gpu-pill" class="status-pill">
+          <span class="dot"></span>
+          <span id="gpu-text">正在检测本地推理环境...</span>
+        </div>
+        <button id="btn-roi" class="top-btn" type="button">ROI 局部放大</button>
+        <button id="btn-gt" class="top-btn" type="button">GT 标注对比</button>
+        <button id="btn-autoplay" class="top-btn primary" type="button">▶ 全自动演示</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Control Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <!-- 1. Case Selector -->
+        <section id="grp-case" class="ctrl-group">
+          <span id="callout-grp-case" class="ctrl-callout"></span>
+          <div class="ctrl-label">
+            <span>1. 样本选择（验证集 / 测试集）</span>
+            <span id="lbl-split-count" class="tag">MFNet</span>
+          </div>
+          <div id="preset-list" class="preset-list"></div>
+          <div class="select-row">
+            <select id="sel-image-id" class="dark-select" aria-label="全部样本列表"></select>
+          </div>
+        </section>
+
+        <!-- 2. Degradation -->
+        <section id="grp-deg" class="ctrl-group">
+          <span id="callout-grp-deg" class="ctrl-callout"></span>
+          <div class="ctrl-label">
+            <span>2. 受控模态退化</span>
+            <span id="lbl-deg-tag" class="tag">T-NOISE σ=0.10</span>
+          </div>
+          <div id="deg-btns" class="seg-grid cols-2">
+            <button class="seg-btn" data-kind="clean" type="button">CLEAN 无退化</button>
+            <button class="seg-btn active" data-kind="t_noise" type="button">热红外高斯噪声</button>
+            <button class="seg-btn" data-kind="rgb_dark" type="button">可见光暗化</button>
+            <button class="seg-btn" data-kind="rgb_blur" type="button">可见光模糊</button>
+          </div>
+          <div class="slider-wrap">
+            <div class="slider-head">
+              <span id="lbl-deg-param">噪声标准差 σ</span>
+              <span id="lbl-deg-val" class="mono">0.10</span>
+            </div>
+            <input id="rng-deg-val" type="range" min="0.00" max="0.15" step="0.01" value="0.10" />
+          </div>
+        </section>
+
+        <!-- 3. Method -->
+        <section id="grp-method" class="ctrl-group">
+          <span id="callout-grp-method" class="ctrl-callout"></span>
+          <div class="ctrl-label">
+            <span>3. 恢复与轻量残差方法</span>
+            <span id="lbl-method-tag" class="tag">B</span>
+          </div>
+          <div id="method-list" class="method-list">
+            <button class="method-btn" data-method="RAW" type="button">
+              <span>RAW · 原始退化输入</span>
+              <span class="m-note">无前置恢复</span>
+            </button>
+            <button class="method-btn" data-method="ADAPT_WIENER_5" type="button">
+              <span>Wiener · 自适应维纳滤波</span>
+              <span class="m-note">经典去噪对照</span>
+            </button>
+            <button class="method-btn" data-method="A" type="button">
+              <span>A · 固定高斯恢复</span>
+              <span class="m-note">σ=0.8 · 0 参数</span>
+            </button>
+            <button class="method-btn active" data-method="B" type="button">
+              <span>B · 统一线性残差</span>
+              <span class="m-note">+4,617 参数 · γ=1.0</span>
+            </button>
+            <button class="method-btn" data-method="C" type="button">
+              <span>C · 昼夜条件残差</span>
+              <span class="m-note">+9,234 参数 · γ=0.75</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. Calibration -->
+        <section id="grp-scheme" class="ctrl-group">
+          <span id="callout-grp-scheme" class="ctrl-callout"></span>
+          <div class="ctrl-label">
+            <span>4. 温度缩放校准（CLEAN 开发集拟合）</span>
+            <span id="lbl-temp-tag" class="tag">T=2.9771</span>
+          </div>
+          <div id="scheme-btns" class="seg-grid cols-3">
+            <button class="seg-btn" data-scheme="T1" type="button">T1 未校准</button>
+            <button class="seg-btn" data-scheme="TS_V" type="button">TS_V 全图</button>
+            <button class="seg-btn active" data-scheme="TS_F" type="button">TS_F 目标</button>
+          </div>
+        </section>
+
+        <!-- 5. 4th Panel Mode -->
+        <section id="grp-diag" class="ctrl-group">
+          <span id="callout-grp-diag" class="ctrl-callout"></span>
+          <div class="ctrl-label">
+            <span>5. 右下诊断视图模式</span>
+            <span id="lbl-diag-tag" class="tag">MSP</span>
+          </div>
+          <div id="diag-btns" class="seg-grid cols-3">
+            <button class="seg-btn active" data-diag="msp" type="button">MSP 热力图</button>
+            <button class="seg-btn" data-diag="error" type="button">像素错误图</button>
+            <button class="seg-btn" data-diag="transition" type="button">修复变化图</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Stage -->
+      <section class="stage">
+        <!-- Live KPI Cards -->
+        <div class="kpi-strip">
+          <div id="kpi-target-acc" class="kpi-card">
+            <div class="kpi-title">目标前景准确率 (Acc-F)</div>
+            <div class="kpi-val">--</div>
+            <div class="kpi-sub">目标像素数 --</div>
+          </div>
+          <div id="kpi-full-acc" class="kpi-card">
+            <div class="kpi-title">全图总体准确率 (Acc-V)</div>
+            <div class="kpi-val">--</div>
+            <div class="kpi-sub">含背景 0 类参考</div>
+          </div>
+          <div id="kpi-msp" class="kpi-card">
+            <div class="kpi-title">目标平均置信度 (MSP-F)</div>
+            <div class="kpi-val">--</div>
+            <div class="kpi-sub">温度 T = --</div>
+          </div>
+          <div id="kpi-err-msp" class="kpi-card">
+            <div class="kpi-title">错误像素平均置信度</div>
+            <div class="kpi-val">--</div>
+            <div class="kpi-sub">高置信错分(&ge;0.9) --</div>
+          </div>
+          <div id="kpi-bg-fp" class="kpi-card">
+            <div class="kpi-title">背景误报率 (BG FP)</div>
+            <div class="kpi-val">--</div>
+            <div class="kpi-sub">新增误报像素 --</div>
+          </div>
+          <div id="kpi-latency" class="kpi-card">
+            <div class="kpi-title">单图实时前向耗时</div>
+            <div class="kpi-val">--</div>
+            <div class="kpi-sub">单图 ECE-F = --</div>
+          </div>
+        </div>
+
+        <!-- 2x2 Live Image Grid -->
+        <div class="image-grid">
+          <div id="card-rgb" class="img-card">
+            <div class="img-card-head">
+              <span>可见光输入 (RGB)</span>
+              <span id="meta-rgb" class="head-meta">--</span>
+            </div>
+            <div class="img-frame">
+              <img id="img-rgb" alt="RGB 输入" />
+              <span id="badge-rgb" class="img-overlay-badge">原始/退化可见光</span>
+            </div>
+          </div>
+
+          <div id="card-thermal" class="img-card">
+            <div class="img-card-head">
+              <span id="title-thermal">热红外输入 (Thermal)</span>
+              <span id="meta-thermal" class="head-meta">--</span>
+            </div>
+            <div class="img-frame">
+              <img id="img-thermal" alt="热红外输入" />
+              <span id="delta-thermal" class="panel-delta-pill"></span>
+              <span id="badge-thermal" class="img-overlay-badge">估计噪声 σ = --</span>
+            </div>
+          </div>
+
+          <div id="card-pred" class="img-card">
+            <div class="img-card-head">
+              <span id="title-pred">语义分割预测 (9 类)</span>
+              <span id="meta-pred" class="head-meta">--</span>
+            </div>
+            <div class="img-frame">
+              <img id="img-pred" alt="语义分割预测" />
+              <span id="delta-pred" class="panel-delta-pill"></span>
+              <span id="badge-pred" class="img-overlay-badge">当前方法预测结果</span>
+            </div>
+          </div>
+
+          <div id="card-diag" class="img-card">
+            <div class="img-card-head">
+              <span id="title-diag">最大预测概率热力图 (MSP)</span>
+              <span id="meta-diag" class="head-meta">--</span>
+            </div>
+            <div class="img-frame">
+              <img id="img-diag" alt="可靠性诊断视图" />
+              <span id="delta-diag" class="panel-delta-pill"></span>
+              <span id="badge-diag" class="img-overlay-badge">暗紫低置信 → 亮黄高置信</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend & Paired Pixel Stats -->
+        <div class="stage-footer">
+          <div id="legend-row" class="legend-row"></div>
+          <div id="paired-strip" class="paired-strip">切换至 A / B / C 查看相对基线像素迁移</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Auto-Director Strip -->
+    <footer class="director-bar">
+      <div class="director-progress-track">
+        <div id="director-progress" class="director-progress-fill"></div>
+      </div>
+      <div id="director-step" class="director-step-pill">手动交互模式</div>
+      <div id="director-caption" class="director-caption">本地 GPU 实时前向计算 · 点击左侧参数可实时切换</div>
+      <div id="director-timer" class="director-meta">00:00 / 01:05</div>
+    </footer>
+  </div>
+
+  <!-- Full-Screen Dark Chapter Card (Auto-Director Only) -->
+  <div id="chapter-overlay" class="chapter-overlay" aria-hidden="true">
+    <div id="chapter-eyebrow" class="chapter-eyebrow">CHAPTER 01 / 04</div>
+    <div id="chapter-title" class="chapter-title">热红外噪声连续退化扫频</div>
+    <div id="chapter-sub" class="chapter-sub">夜间样本 01142N · 实时拖动 σ：0.00 → 0.10</div>
+    <div class="chapter-line"></div>
+  </div>
+
+  <div id="busy-pill" class="busy-indicator">GPU 实时推理中...</div>
+  <div id="error-banner" class="error-banner"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

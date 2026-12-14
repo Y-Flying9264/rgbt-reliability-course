@@ -1,0 +1,407 @@
+/* Part 1: Standalone Dark-Tech Cinematic Motion Graphics (Zero Serif Fonts) */
+:root {
+  --font-sans: "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "PingFang SC", "Segoe UI", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+  --bg-deep: #040812;
+  --bg-mid: #0b1428;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --cyan: #22d3ee;
+  --blue: #3b82f6;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --violet: #a78bfa;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.playing {
+  cursor: none;
+}
+
+svg, svg text, svg tspan {
+  font-family: var(--font-sans) !important;
+}
+
+.mono {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kinetic Dark-Tech Backdrop */
+.cinema-bg {
+  position: fixed;
+  inset: -15%;
+  background:
+    radial-gradient(circle at 24% 22%, rgba(34, 211, 238, 0.13) 0%, transparent 42%),
+    radial-gradient(circle at 78% 76%, rgba(59, 130, 246, 0.13) 0%, transparent 46%),
+    radial-gradient(circle at 52% 48%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+    linear-gradient(160deg, #060c1b 0%, #03060e 100%);
+  animation: bgDrift 18s ease-in-out infinite alternate;
+  z-index: 0;
+}
+
+@keyframes bgDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-2.5%, -1.8%, 0) scale(1.06); }
+}
+
+.cinema-grid {
+  position: fixed;
+  inset: -60px;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 50% 50%, black 38%, transparent 90%);
+  animation: gridPan 14s linear infinite;
+  z-index: 1;
+}
+
+@keyframes gridPan {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(56px, 56px, 0); }
+}
+
+.cinema-scan {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 160px;
+  top: -180px;
+  background: linear-gradient(180deg, transparent 0%, rgba(34, 211, 238, 0.055) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  animation: scanDown 7.5s linear infinite;
+}
+
+@keyframes scanDown {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(calc(100vh + 340px)); }
+}
+
+/* Stage Container */
+.cinema-stage {
+  position: relative;
+  z-index: 2;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  padding: 46px 72px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.965) translateY(18px);
+  filter: blur(4px);
+  pointer-events: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease;
+}
+
+.shot.active {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  filter: blur(0);
+  pointer-events: auto;
+}
+
+.shot.exit {
+  opacity: 0;
+  transform: scale(1.03) translateY(-14px);
+  filter: blur(4px);
+}
+
+/* Typography Hierarchy (Clean, High-Impact, Minimal Prose) */
+.eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  color: var(--cyan);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  background: linear-gradient(115deg, #ffffff 20%, #bae6fd 70%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.shot-title {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.3px;
+  margin-bottom: 18px;
+  color: #f8fafc;
+}
+
+.visual-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.visual-area svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+/* Split layout for Shot 3 */
+.split-stage {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 32px;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+}
+
+.real-case-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.real-tile {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #020617;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  aspect-ratio: 4 / 3;
+}
+
+.real-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.real-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.26) 50%, transparent 100%);
+  transform: translateX(-120%);
+  animation: tileSweep 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+  pointer-events: none;
+}
+
+@keyframes tileSweep {
+  to { transform: translateX(120%); }
+}
+
+.real-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: rgba(5, 9, 20, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f1f5f9;
+  z-index: 2;
+}
+
+.case-caption-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: rgba(244, 63, 94, 0.14);
+  border-left: 3px solid var(--rose);
+  font-size: 13.5px;
+  color: #fecdd3;
+}
+
+/* SVG Motion Primitives */
+.draw-stroke {
+  stroke-dasharray: 1800;
+  stroke-dashoffset: 1800;
+  animation: animStroke 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes animStroke {
+  to { stroke-dashoffset: 0; }
+}
+
+.grow-y {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0);
+  animation: animGrowY 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes animGrowY {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+.grow-x {
+  transform-box: fill-box;
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: animGrowX 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes animGrowX {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.pop-in {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.86);
+  animation: animPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes animPop {
+  to { opacity: 1; transform: scale(1); }
+}
+
+.fade-in {
+  opacity: 0;
+  animation: animFade 0.55s ease forwards;
+}
+
+@keyframes animFade {
+  to { opacity: 1; }
+}
+
+.flow-dash {
+  stroke-dasharray: 10 8;
+  animation: animFlow 0.9s linear infinite;
+}
+
+@keyframes animFlow {
+  to { stroke-dashoffset: -36; }
+}
+
+.pulse-glow {
+  animation: animPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes animPulse {
+  0%, 100% { opacity: 0.65; }
+  50%      { opacity: 1; }
+}
+
+.ripple-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: animRipple 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes animRipple {
+  0%   { transform: scale(0.85); opacity: 0.85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+.split-flash {
+  animation: splitFlash 0.65s ease-out forwards;
+}
+
+@keyframes splitFlash {
+  0%   { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+/* Slim bottom timeline bar */
+.timeline-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(148, 163, 184, 0.14);
+  z-index: 30;
+}
+
+.timeline-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22d3ee, #3b82f6, #10b981);
+  transition: width 0.15s linear;
+}
+
+/* Minimal Start Overlay (zero instructional clutter) */
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 8, 18, 0.92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+  transition: opacity 0.4s ease;
+}
+
+.start-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-btn {
+  padding: 14px 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 8px 32px rgba(37, 99, 235, 0.5);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.start-btn:hover {
+  transform: scale(1.04);
+  filter: brightness(1.12);
+}

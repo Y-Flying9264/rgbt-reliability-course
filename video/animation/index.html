@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模态退化下的 RGB-T 语义分割与预测可靠性研究</title>
+  <link rel="stylesheet" href="/animation/css/animation.css" />
+</head>
+<body>
+  <div class="cinema-bg"></div>
+  <div class="cinema-grid"></div>
+  <div class="cinema-scan"></div>
+
+  <!-- Clean Start Overlay (vanishes on play) -->
+  <div class="start-overlay" id="startOverlay">
+    <div class="eyebrow">《高级人工智能》课程研究型项目</div>
+    <h1 class="hero-title" style="font-size:40px;">模态退化下的 RGB-T 语义分割与预测可靠性研究</h1>
+    <button class="start-btn" id="btnStartAnim">▶ 播放动画</button>
+  </div>
+
+  <main class="cinema-stage">
+    <!-- SHOT 1: 0–6.5s Dual-Modality Signal Flow -->
+    <section class="shot" id="shot-1">
+      <div class="eyebrow">《高级人工智能》· SwiftFormer-CMX+ · MFNet</div>
+      <h1 class="hero-title">模态退化下的 RGB-T 语义分割与预测可靠性研究</h1>
+      <div class="visual-area" id="visShot1"></div>
+    </section>
+
+    <!-- SHOT 2: 6.5–15.5s Controlled Degradation & 3.33x Day/Night -->
+    <section class="shot" id="shot-2">
+      <div class="eyebrow">01 · 受控模态退化与昼夜敏感度</div>
+      <h2 class="shot-title">热红外强噪声破坏最显著，夜间降幅达昼间 3.33 倍</h2>
+      <div class="visual-area" id="visShot2"></div>
+    </section>
+
+    <!-- SHOT 3: 15.5–24.5s Confidence Mismatch + Real 01142N -->
+    <section class="shot" id="shot-3">
+      <div class="eyebrow">02 · 高置信错分与温度缩放诊断</div>
+      <h2 class="shot-title">目标准确率骤降但置信度维持高位，94.45% 目标错误为 0 类漏分</h2>
+      <div class="visual-area">
+        <div class="split-stage">
+          <div style="width:100%;height:100%;" id="visShot3Chart"></div>
+          <div class="real-case-grid" id="visShot3Case">
+            <div class="real-tile"><span class="real-tag">热红外输入 (T-NOISE L3)</span></div>
+            <div class="real-tile"><span class="real-tag">真实标注 GT</span></div>
+            <div class="real-tile"><span class="real-tag">RAW 预测（目标全漏）</span></div>
+            <div class="real-tile"><span class="real-tag">T1 置信度 MSP</span></div>
+            <div class="case-caption-bar">
+              <span>夜间案例 <strong>01142N</strong></span>
+              <span class="mono">目标 Acc 0.00% · 全图 Acc 99.17% · 错误 MSP 97.75%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOT 4: 24.5–33.5s Three-Layer Lightweight Intervention -->
+    <section class="shot" id="shot-4">
+      <div class="eyebrow">03 · 冻结主干下的三层轻量介入</div>
+      <h2 class="shot-title">主干参数零更新，测试集强热噪声下累计提升 +8.27 个百分点</h2>
+      <div class="visual-area" id="visShot4"></div>
+    </section>
+
+    <!-- SHOT 5: 33.5–43.0s Conditional Calibration Morphing Split -->
+    <section class="shot" id="shot-5">
+      <div class="eyebrow">04 · 条件可靠性审计</div>
+      <h2 class="shot-title" id="shot5Title">温度校准后，模型 B 总体目标 ECE 降至 0.0116</h2>
+      <div class="visual-area" id="visShot5"></div>
+    </section>
+
+    <!-- SHOT 6: 43.0–48.0s Summary & Live GPU Transition -->
+    <section class="shot" id="shot-6">
+      <div class="eyebrow">05 · 实验闭环与本地实时验证</div>
+      <h2 class="shot-title">完整验证链条归档，进入本地 GPU 实时推理演示</h2>
+      <div class="visual-area" id="visShot6"></div>
+    </section>
+  </main>
+
+  <div class="timeline-bar"><div class="timeline-fill" id="timelineFill"></div></div>
+
+  <script src="/animation/js/story_data.js"></script>
+  <script src="/animation/js/animation.js"></script>
+</body>
+</html>
